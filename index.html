@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pecenka1337</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --accent: #ff4444;
+    --accent2: #ff8800;
+    --text: #e8e8f0;
+    --muted: #555570;
+    --grid: rgba(255,68,68,0.04);
+    --glow: 0 0 20px rgba(255,68,68,0.5), 0 0 60px rgba(255,68,68,0.2);
+    --glow2: 0 0 10px rgba(255,136,0,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; overflow-x: hidden; cursor: none; }
+
+  #cursor { position: fixed; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); box-shadow: var(--glow); }
+  #cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(255,68,68,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.2s, height 0.2s; }
+
+  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%); pointer-events: none; z-index: 1; }
+
+  .scanlines { position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px); pointer-events: none; z-index: 2; animation: scanmove 8s linear infinite; }
+  @keyframes scanmove { 100% { background-position: 0 80px; } }
+
+  .corner { position: fixed; width: 60px; height: 60px; z-index: 10; opacity: 0.6; }
+  .corner::before, .corner::after { content: ''; position: absolute; background: var(--accent); }
+  .corner::before { width: 2px; height: 30px; }
+  .corner::after { width: 30px; height: 2px; }
+  .corner.tl { top: 20px; left: 20px; } .corner.tl::before { top:0;left:0; } .corner.tl::after { top:0;left:0; }
+  .corner.tr { top: 20px; right: 20px; } .corner.tr::before { top:0;right:0; } .corner.tr::after { top:0;right:0; }
+  .corner.bl { bottom: 20px; left: 20px; } .corner.bl::before { bottom:0;left:0; } .corner.bl::after { bottom:0;left:0; }
+  .corner.br { bottom: 20px; right: 20px; } .corner.br::before { bottom:0;right:0; } .corner.br::after { bottom:0;right:0; }
+
+  .page { position: relative; z-index: 5; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; }
+
+  /* Loader */
+  #loader { display: flex; flex-direction: column; align-items: center; gap: 16px; transition: opacity 0.4s; }
+  #loader.hidden { opacity: 0; pointer-events: none; position: absolute; }
+  .loader-text { font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 3px; color: var(--accent); animation: blink 1s step-end infinite; }
+  .loader-bar { width: 200px; height: 2px; background: rgba(255,68,68,0.1); border-radius: 2px; overflow: hidden; }
+  .loader-bar::after { content: ''; display: block; height: 100%; width: 40%; background: var(--accent); box-shadow: var(--glow); animation: loadbar 1.2s ease-in-out infinite; }
+  @keyframes loadbar { 0% { transform: translateX(-150%); } 100% { transform: translateX(400%); } }
+
+  /* Content */
+  #content { opacity: 0; transition: opacity 0.6s; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 600px; }
+  #content.visible { opacity: 1; }
+
+  .badge { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+  .badge::before, .badge::after { content: ''; display: block; width: 40px; height: 1px; background: var(--accent); opacity: 0.5; }
+
+  .avatar-wrap { position: relative; margin-bottom: 28px; }
+  .avatar { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #1a0a0a, #0a0a1a); border: 2px solid var(--accent); box-shadow: var(--glow), inset 0 0 30px rgba(255,68,68,0.1); overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', sans-serif; font-size: 36px; font-weight: 900; color: var(--accent); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .ring { position: absolute; inset: -8px; border-radius: 50%; border: 1px solid transparent; border-top-color: var(--accent); border-right-color: rgba(255,68,68,0.3); animation: spin 3s linear infinite; }
+  .ring2 { position: absolute; inset: -14px; border-radius: 50%; border: 1px solid transparent; border-bottom-color: var(--accent2); border-left-color: rgba(255,136,0,0.2); animation: spin 5s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .online-dot { position: absolute; bottom: 4px; right: 4px; width: 16px; height: 16px; background: #00ff88; border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 10px rgba(0,255,136,0.8); animation: pdot 2s ease-in-out infinite; }
+  @keyframes pdot { 50% { transform: scale(1.2); box-shadow: 0 0 20px rgba(0,255,136,1); } }
+
+  h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; letter-spacing: 4px; text-transform: uppercase; line-height: 1; margin-bottom: 6px; }
+  h1 .red { color: var(--accent); text-shadow: var(--glow); }
+  h1 .num { color: var(--accent2); text-shadow: var(--glow2); font-size: 0.75em; }
+  h1:hover .red { animation: glitch 0.4s ease; }
+  @keyframes glitch { 20% { text-shadow: -3px 0 #00ffff, 3px 0 var(--accent); } 40% { text-shadow: 3px 0 #ff00ff, -3px 0 var(--accent); } 80% { text-shadow: -2px 0 #00ffff; } }
+
+  .country-wrap { display: flex; align-items: center; gap: 8px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 2px; margin-bottom: 28px; }
+  .country-flag { font-size: 20px; }
+
+  .tagline { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--muted); letter-spacing: 2px; margin-bottom: 28px; }
+  .tagline .blink { color: var(--accent); animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Level badge */
+  .level-badge { display: flex; align-items: center; gap: 16px; background: rgba(255,136,0,0.05); border: 1px solid rgba(255,136,0,0.2); border-radius: 8px; padding: 14px 24px; margin-bottom: 32px; width: 100%; max-width: 380px; }
+  .level-icon { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent2); box-shadow: var(--glow2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,136,0,0.05); }
+  .level-icon img { width: 100%; height: 100%; object-fit: contain; }
+  .level-main .level-num { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; color: var(--accent2); text-shadow: var(--glow2); display: block; line-height: 1; }
+  .level-main .level-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--muted); display: block; margin-top: 3px; }
+  .elo-block { margin-left: auto; text-align: right; }
+  .elo-block .elo-val { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); display: block; }
+  .elo-block .elo-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--muted); }
+
+  /* Stats */
+  .stats { display: flex; gap: 2px; margin-bottom: 36px; }
+  .stat { background: rgba(255,68,68,0.05); border: 1px solid rgba(255,68,68,0.15); padding: 14px 18px; text-align: center; min-width: 82px; transition: all 0.2s; }
+  .stat:first-child { border-radius: 6px 0 0 6px; } .stat:last-child { border-radius: 0 6px 6px 0; }
+  .stat:hover { background: rgba(255,68,68,0.1); border-color: rgba(255,68,68,0.4); transform: translateY(-2px); }
+  .stat-val { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--accent); display: block; line-height: 1; }
+  .stat-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; display: block; margin-top: 5px; }
+
+  .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); margin-bottom: 36px; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 48px; }
+  .link-btn { display: flex; align-items: center; gap: 10px; padding: 12px 22px; background: rgba(10,10,18,0.8); border: 1px solid rgba(255,68,68,0.25); color: var(--text); text-decoration: none; font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px; transition: all 0.25s; position: relative; overflow: hidden; }
+  .link-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,68,68,0.08), transparent); transform: translateX(-100%); transition: transform 0.4s; }
+  .link-btn:hover::before { transform: translateX(100%); }
+  .link-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
+  .link-btn.faceit { border-color: rgba(255,136,0,0.25); }
+  .link-btn.faceit:hover { border-color: var(--accent2); color: var(--accent2); box-shadow: var(--glow2); }
+  .link-btn.steam { border-color: rgba(100,160,255,0.2); }
+  .link-btn.steam:hover { border-color: #6ab0ff; color: #6ab0ff; box-shadow: 0 0 20px rgba(100,176,255,0.4); }
+  .link-btn .icon { font-size: 18px; }
+
+  .footer { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; opacity: 0.5; text-align: center; line-height: 1.8; }
+
+  .particle { position: fixed; width: 2px; height: 2px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 4; animation: float linear infinite; opacity: 0; }
+  @keyframes float { 0% { transform: translateY(100vh); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 0.5; } 100% { transform: translateY(-20px); opacity: 0; } }
+
+  @media (max-width: 480px) {
+    .stats { flex-wrap: wrap; justify-content: center; }
+    .stat { min-width: 76px; padding: 12px 12px; }
+    .links { gap: 8px; }
+    .link-btn { padding: 10px 14px; font-size: 13px; }
+    .level-badge { padding: 12px 16px; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="scanlines"></div>
+<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+
+<div class="page">
+
+  <div id="loader">
+    <div class="loader-text">// CONNECTING TO FACEIT //</div>
+    <div class="loader-bar"></div>
+  </div>
+
+  <div id="content">
+    <div class="badge">// Player Profile //</div>
+
+    <div class="avatar-wrap">
+      <div class="avatar" id="avatar">PЧ</div>
+      <div class="ring"></div>
+      <div class="ring2"></div>
+      <div class="online-dot"></div>
+    </div>
+
+    <h1 id="player-name"><span class="red">PECENKA</span><span class="num">1337</span></h1>
+
+    <div class="country-wrap">
+      <span class="country-flag" id="country-flag">🌍</span>
+      <span id="country-name">...</span>
+    </div>
+
+    <div class="tagline">CS2 PLAYER &nbsp;·&nbsp; FACEIT &nbsp;<span class="blink">█</span></div>
+
+    <div class="level-badge">
+      <div class="level-icon" id="level-icon">
+        <span id="level-icon-text" style="font-family:'Orbitron';font-size:14px;color:var(--accent2);">?</span>
+      </div>
+      <div class="level-main">
+        <span class="level-num" id="faceit-level">—</span>
+        <span class="level-label">FACEIT LEVEL</span>
+      </div>
+      <div class="elo-block">
+        <span class="elo-val" id="faceit-elo">—</span>
+        <span class="elo-label">ELO</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-val" id="stat-kd">—</span><span class="stat-label">K/D</span></div>
+      <div class="stat"><span class="stat-val" id="stat-hs">—</span><span class="stat-label">HS%</span></div>
+      <div class="stat"><span class="stat-val" id="stat-matches">—</span><span class="stat-label">MATCHES</span></div>
+      <div class="stat"><span class="stat-val" id="stat-wr">—</span><span class="stat-label">WIN%</span></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="links">
+      <a id="link-faceit" href="https://www.faceit.com/en/players/pecenka1337" target="_blank" class="link-btn faceit">
+        <span class="icon">⚡</span><span>FACEIT</span>
+      </a>
+      <a id="link-steam" href="#" target="_blank" class="link-btn steam">
+        <span class="icon">🎮</span><span>STEAM</span>
+      </a>
+      <a href="#" class="link-btn">
+        <span class="icon">💬</span><span>CONTACT</span>
+      </a>
+    </div>
+
+    <div class="footer">
+      pecenka1337.fun &nbsp;·&nbsp; powered by faceit api<br>
+      &lt; headshot only &gt;
+    </div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'd8260e90-9652-491a-841f-2c16dd86689e';
+const NICK = 'pecenka1337';
+
+function flagEmoji(cc) {
+  if (!cc) return '🌍';
+  return [...cc.toUpperCase()].map(c => String.fromCodePoint(127397 + c.charCodeAt())).join('');
+}
+function countryName(cc) {
+  const m = {RU:'RUSSIA',UA:'UKRAINE',BY:'BELARUS',KZ:'KAZAKHSTAN',PL:'POLAND',DE:'GERMANY',US:'USA',TR:'TURKEY',SE:'SWEDEN',FI:'FINLAND',FR:'FRANCE',GB:'UK',CZ:'CZECHIA',SK:'SLOVAKIA',RO:'ROMANIA',HU:'HUNGARY',BG:'BULGARIA',RS:'SERBIA',HR:'CROATIA',LT:'LITHUANIA',LV:'LATVIA',EE:'ESTONIA',AZ:'AZERBAIJAN',GE:'GEORGIA',AM:'ARMENIA',UZ:'UZBEKISTAN'};
+  return m[cc?.toUpperCase()] || cc?.toUpperCase() || 'UNKNOWN';
+}
+
+async function api(url) {
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${API_KEY}` } });
+  if (!r.ok) throw new Error(`${r.status}`);
+  return r.json();
+}
+
+function animCount(el, target, suffix = '', decimals = 0) {
+  if (isNaN(target)) return;
+  let v = 0;
+  const step = () => {
+    v += target / 45;
+    if (v >= target) { el.textContent = target.toFixed(decimals) + suffix; return; }
+    el.textContent = v.toFixed(decimals) + suffix;
+    requestAnimationFrame(step);
+  };
+  step();
+}
+
+async function init() {
+  try {
+    // Player info
+    const p = await api(`https://open.faceit.com/data/v4/players?nickname=${NICK}`);
+
+    // Hide loader, show content
+    document.getElementById('loader').classList.add('hidden');
+    document.getElementById('content').classList.add('visible');
+
+    // Avatar
+    if (p.avatar) {
+      document.getElementById('avatar').innerHTML = `<img src="${p.avatar}" alt="avatar">`;
+    }
+
+    // Name — split letters from numbers
+    const nick = p.nickname || NICK;
+    const m = nick.match(/^([^\d]+?)(\d+)?$/);
+    const nameEl = document.getElementById('player-name');
+    nameEl.innerHTML = m
+      ? `<span class="red">${(m[1]||nick).toUpperCase()}</span>${m[2]?`<span class="num">${m[2]}</span>`:''}`
+      : `<span class="red">${nick.toUpperCase()}</span>`;
+
+    // Country
+    document.getElementById('country-flag').textContent = flagEmoji(p.country);
+    document.getElementById('country-name').textContent = countryName(p.country);
+
+    // Game data (cs2 or csgo fallback)
+    const game = p.games?.cs2 || p.games?.csgo || {};
+    const level = game.skill_level;
+    const elo   = game.faceit_elo;
+
+    document.getElementById('faceit-level').textContent = level || '—';
+    document.getElementById('faceit-elo').textContent   = elo   || '—';
+
+    // Level icon
+    if (level) {
+      const iconEl = document.getElementById('level-icon');
+      const img = document.createElement('img');
+      img.src = `https://cdn-frontend.faceit-cdn.net/web/static/media/skill_level_${level}_sm.svg`;
+      img.alt = `Level ${level}`;
+      img.onerror = () => { iconEl.innerHTML = `<span style="font-family:Orbitron;font-size:18px;font-weight:900;color:var(--accent2)">${level}</span>`; };
+      iconEl.innerHTML = '';
+      iconEl.appendChild(img);
+    }
+
+    // Links
+    document.getElementById('link-faceit').href = `https://www.faceit.com/en/players/${nick}`;
+    if (p.platforms?.steam) {
+      document.getElementById('link-steam').href = `https://steamcommunity.com/profiles/${p.platforms.steam}`;
+    }
+
+    // Stats — try cs2, fallback csgo
+    const gameId = p.games?.cs2 ? 'cs2' : 'csgo';
+    try {
+      const stats = await api(`https://open.faceit.com/data/v4/players/${p.player_id}/stats/${gameId}`);
+      const lt = stats.lifetime || {};
+
+      const kd      = parseFloat(lt['Average K/D Ratio'] || lt['K/D Ratio'] || 0);
+      const hs      = parseFloat(lt['Average Headshots %'] || lt['Headshots %'] || 0);
+      const matches = parseInt(lt['Matches'] || lt['Total Matches'] || 0);
+      const wr      = parseFloat(lt['Win Rate %'] || 0);
+
+      animCount(document.getElementById('stat-kd'),      kd,      '',  2);
+      animCount(document.getElementById('stat-hs'),      hs,      '%', 0);
+      animCount(document.getElementById('stat-matches'), matches, '',  0);
+      animCount(document.getElementById('stat-wr'),      wr,      '%', 0);
+    } catch(e) {
+      console.warn('Stats fetch failed:', e);
+    }
+
+  } catch(e) {
+    console.error('FACEIT API error:', e);
+    document.getElementById('loader').innerHTML = `<div class="loader-text" style="color:#ff6666">// API ERROR: ${e.message} //</div>`;
+    // Still show content with defaults after short delay
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('content').classList.add('visible');
+    }, 1500);
+  }
+}
+
+init();
+
+// Cursor
+const cur = document.getElementById('cursor');
+const rng = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function loop(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; rng.style.left=rx+'px'; rng.style.top=ry+'px'; requestAnimationFrame(loop); })();
+document.querySelectorAll('a').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.transform='translate(-50%,-50%) scale(2)'; rng.style.width='50px'; rng.style.height='50px'; });
+  el.addEventListener('mouseleave', () => { cur.style.transform='translate(-50%,-50%) scale(1)'; rng.style.width='36px'; rng.style.height='36px'; });
+});
+
+// Particles
+setInterval(() => {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `left:${Math.random()*100}vw;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*2}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;${Math.random()>.7?'background:#ff8800':''}`;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 16000);
+}, 600);
+</script>
+</body>
+</html>
